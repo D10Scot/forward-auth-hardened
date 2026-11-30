@@ -21,7 +21,7 @@ fi
 echo "OK: without a config the app exits ${rc} with the missing-configuration error"
 
 # The healthcheck subcommand must work in the shell-less image against the running container.
-if ! docker exec "${CONTAINER}" /bin/traefik-forward-auth healthcheck; then
+if ! docker exec "${CONTAINER}" /bin/does-not-exist healthcheck; then
   echo "FAIL: the in-image healthcheck command failed against the running container" >&2
   exit 1
 fi
