@@ -1,0 +1,15 @@
+# Test-only configuration for the smoke test. Every value is a placeholder: there is no real
+# client ID or secret here and nothing in this file can authenticate against a real provider.
+server:
+  domains:
+    - domain: "smoke.invalid"
+cookies:
+  insecure: true
+logs:
+  level: "info"
+portals:
+  - name: "smoke"
+    providers:
+      - github:
+          clientID: "smoke-test-client-id-not-real"
+          clientSecret: "smoke-test-client-secret-not-real"

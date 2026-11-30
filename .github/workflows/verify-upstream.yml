@@ -1,0 +1,67 @@
+name: verify-upstream
+# D15 carried forward for a source build: before the image is built from APP_COMMIT, prove that upstream itself
+# (1) signed the release tag with its committed key and the tag peels to APP_COMMIT, and
+# (2) built and attested its own release image from exactly APP_COMMIT, from its own tag, on a GitHub-hosted runner.
+# This runs outside the isolated central builder and only gates pull requests and main; it is not part of the SLSA claim.
+on:
+  pull_request:            # no paths filter: this check is required
+  push:
+    branches: [main]
+  schedule:
+    - cron: "0 2 * * 1"
+  workflow_dispatch:
+permissions: {}
+concurrency:
+  group: verify-upstream-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+jobs:
+  verify:
+    name: verify-upstream
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    env:
+      UPSTREAM: ItalyPaleAle/traefik-forward-auth
+      UPSTREAM_WORKFLOW: ItalyPaleAle/traefik-forward-auth/.github/workflows/build-and-publish.yaml
+    steps:
+      - uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c  # v2.23.0
+        with:
+          egress-policy: audit
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Read the pinned version and commit
+        run: |
+          set -euo pipefail
+          v="$(sed -n 's/^ARG APP_VERSION=//p' Dockerfile)"
+          c="$(sed -n 's/^ARG APP_COMMIT=//p' Dockerfile)"
+          [[ "${v}" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::APP_VERSION '${v}' is not vMAJOR.MINOR.PATCH"; exit 1; }
+          [[ "${c}" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::APP_COMMIT '${c}' is not 40 hex"; exit 1; }
+          echo "APP_VERSION=${v}" >> "${GITHUB_ENV}"
+          echo "APP_COMMIT=${c}" >> "${GITHUB_ENV}"
+      - name: Upstream tag signature and commit
+        run: |
+          set -euo pipefail
+          work="$(mktemp -d)"
+          git -C "${work}" init -q
+          git -C "${work}" fetch -q --depth 1 "https://github.com/${UPSTREAM}.git" "refs/tags/${APP_VERSION}:refs/tags/${APP_VERSION}"
+          [ "$(git -C "${work}" cat-file -t "refs/tags/${APP_VERSION}")" = tag ] \
+            || { echo "::error::${APP_VERSION} is not an annotated tag, so it carries no signature"; exit 1; }
+          git -C "${work}" -c "gpg.ssh.allowedSignersFile=${GITHUB_WORKSPACE}/keys/allowed_signers" verify-tag "${APP_VERSION}" \
+            || { echo "::error::tag ${APP_VERSION} is not signed by a key in keys/allowed_signers"; exit 1; }
+          peeled="$(git -C "${work}" rev-parse "refs/tags/${APP_VERSION}^{commit}")"
+          [ "${peeled}" = "${APP_COMMIT}" ] \
+            || { echo "::error::tag ${APP_VERSION} peels to ${peeled}, but APP_COMMIT is ${APP_COMMIT}"; exit 1; }
+          echo "signed tag ${APP_VERSION} peels to ${peeled}" | tee -a "${GITHUB_STEP_SUMMARY}"
+      - name: Upstream build attestation for the same commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh attestation verify "oci://ghcr.io/italypaleale/traefik-forward-auth:${APP_VERSION#v}" \
+            --repo "${UPSTREAM}" \
+            --signer-workflow "${UPSTREAM_WORKFLOW}" \
+            --source-ref "refs/tags/${APP_VERSION}" \
+            --source-digest "${APP_COMMIT}" \
+            --deny-self-hosted-runners
+          echo "upstream image ${APP_VERSION#v} was built by ${UPSTREAM_WORKFLOW} from ${APP_COMMIT}" | tee -a "${GITHUB_STEP_SUMMARY}"

@@ -1,0 +1,30 @@
+mode: S
+user: "65532:65532"       # DHI static default; same as upstream's distroless :nonroot, so file ownership of a mounted config is unchanged
+read_only: true
+writable: []              # upstream writes nothing (no os.Create/WriteFile/MkdirAll outside tests); smoke ran upstream's image read-only with no /tmp tmpfs
+cap_add: []
+ports:
+  - 4181
+smoke:
+  ready:
+    http: "http://127.0.0.1:4181/healthz"
+    expect_status: 204    # sampled: upstream /healthz answers 204 No Content
+  timeout_seconds: 60
+  env:
+    # The app has no env-only configuration and exits without a config file. The fixture is baked at this path (a deviation,
+    # see docs/known-defects.md DV-001) because the central smoke job cannot mount a file; tests/smoke.sh proves that without it the app fails closed.
+    TFA_CONFIG: /usr/share/doc/forward-auth/smoke/config.yaml
+egress:
+  build:
+    - {host: github.com, reason: "git clone of the upstream tag (commit verified against APP_COMMIT)"}
+    - {host: proxy.golang.org, reason: "go module download (go.sum verified, GOFLAGS=-mod=readonly)"}
+    - {host: sum.golang.org, reason: "Go checksum database"}
+    - {host: registry.npmjs.org, reason: "client npm ci (package-lock integrity hashes verified)"}
+build_bases: []
+exceptions:
+  - rule: "6.2-tag-signature-outside-build-stage"
+    reason: "STANDARD 6.2 wants the upstream tag signature verified in the build stage, but no DHI image ships ssh-keygen. It is verified on the runner by .github/workflows/verify-upstream.yml (required check) and the build stage still asserts tag == APP_COMMIT."
+    expires: 2027-02-28
+  - rule: "9.3-smoke-fixture-baked-in-image"
+    reason: "The app cannot start without a config file and the central smoke job cannot mount one. A placeholder-only fixture is baked at /usr/share/doc/forward-auth/smoke/config.yaml and selected only by smoke env TFA_CONFIG; tests/smoke.sh proves the app fails closed without it. Remove when central supports smoke.files."
+    expires: 2027-02-28
