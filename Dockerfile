@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183
 # renovate: datasource=github-tags depName=ItalyPaleAle/traefik-forward-auth versioning=semver
 ARG APP_VERSION=v4.16.0
-ARG APP_COMMIT=251866ed7217bff8b011b208310a7207f33a9415
+ARG APP_COMMIT=0000000000000000000000000000000000000001
 
 # Stage 1: fetch the pinned upstream source and fail unless the tag still resolves to APP_COMMIT.
 # (The upstream tag signature and attestation are verified by .github/workflows/verify-upstream.yml: no DHI image ships ssh-keygen.)
