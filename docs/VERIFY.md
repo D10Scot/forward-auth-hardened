@@ -2,6 +2,14 @@
 
 The signer is the central reusable workflow, called from this repository's `main` branch.
 
+Expected identity (what the commands below check):
+
+- Certificate SAN: `https://github.com/D10Scot/hardened-images/.github/workflows/publish-image.yml@<40-hex commit>`, the central commit pinned in `.github/workflows/build.yml` when the digest was built.
+- Issuer: `https://token.actions.githubusercontent.com`
+- Source repository: `D10Scot/forward-auth-hardened`
+- Source ref: `refs/heads/main`
+- Runner: GitHub-hosted (`--deny-self-hosted-runners`)
+
 ```bash
 IMAGE=ghcr.io/d10scot/forward-auth
 DIGEST=$(docker buildx imagetools inspect "$IMAGE:latest" --format '{{json .Manifest}}' | jq -r .digest)
@@ -26,7 +34,6 @@ gh attestation verify "oci://$IMAGE@$P" --repo D10Scot/forward-auth-hardened \
   --signer-workflow D10Scot/hardened-images/.github/workflows/publish-image.yml \
   --predicate-type https://spdx.dev/Document/v2.3
 ```
-(Identity strings are PROVISIONAL until sampled from a published digest; see the central STANDARD 8.2.)
 (Identity strings are PROVISIONAL until sampled from a published digest; see the central STANDARD 8.2.)
 
 To verify a DHI base one level down, see the `verify-bases` job summary of any build, or run
