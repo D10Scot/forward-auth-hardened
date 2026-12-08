@@ -1,0 +1,14 @@
+name: rescan
+on:
+  schedule:
+    - cron: "0 5 * * 1"
+  workflow_dispatch:
+permissions: {}
+jobs:
+  rescan:
+    permissions:
+      contents: read
+      packages: read
+      issues: write
+    uses: D10Scot/hardened-images/.github/workflows/rescan-image.yml@ce46f0647d5645f7d02f9948fa69d72102a6e08e  # v0.1.0
+    with: { image: forward-auth }
