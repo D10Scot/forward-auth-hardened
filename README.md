@@ -43,7 +43,7 @@ Verify before running: [docs/VERIFY.md](docs/VERIFY.md).
 ## How patches arrive
 
 Renovate (shared preset `renovate/image.json`) opens pull requests for base digests, the upstream
-version (tag and commit together) and GitHub Actions after a 7-day minimum release age. Base digest and patch bumps automerge
+version (tag and commit together) and GitHub Actions after a 7-day minimum release age. Patch automation is inactive until the central self-hosted Renovate runs. Once it does, base digest and patch bumps are intended to automerge
 once the required checks are green, including `verify-upstream` (upstream's signed tag and build attestation must match the new commit);
 minor, major and Action bumps wait for review. A weekly rebuild and rescan covers the gaps between bumps.
 
