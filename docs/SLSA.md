@@ -9,6 +9,9 @@
   command passed on the amd64 and arm64 digests. Verification with the wrong workflow repository and with the wrong signer workflow was rejected. The image is publicly pullable.
   This is our own verification of the build's provenance and signature. It is not a third-party certification, and it says nothing about whether the image is free of
   vulnerabilities (see [known-defects.md](known-defects.md)).
+- **What the commands do not prove:** that the build is isolated, which Build L3 also requires. Isolation is by design (central STANDARD 8.4):
+  the image is built and signed by a reusable workflow in another repository (`D10Scot/hardened-images`), on ephemeral GitHub-hosted runners,
+  and this repository influences it only through that workflow's declared inputs. The commands show which workflow signed the image and where it ran.
 - **DHI base VSA levels** (`verify-bases` summary of run 50908384283, amd64 and arm64, all `PASSED`):
 
   | Base | VSA level |
@@ -22,7 +25,7 @@
   1. the upstream annotated tag is SSH-signed by the key committed in `keys/allowed_signers` (`git verify-tag`), and peels to `APP_COMMIT`;
   2. `gh attestation verify` on upstream's release image for the same version requires signer workflow `build-and-publish.yaml`, source ref `refs/tags/<APP_VERSION>`, source digest `APP_COMMIT`, hosted runner.
   The Dockerfile build stage then fails unless the tag still resolves to `APP_COMMIT`. This pre-merge gate runs outside the isolated central builder
-  and is not part of the SLSA claim above. The signing key is trust on first use (taken from the maintainer's GitHub account, 2026-11-30); signed tags exist only since v4.14.2.
+  and is not part of the SLSA claim above. To repeat it by hand, see [VERIFY-UPSTREAM.md](VERIFY-UPSTREAM.md). The signing key is trust on first use (taken from the maintainer's GitHub account, 2026-11-30); signed tags exist only since v4.14.2.
 - **What we add over upstream:** every build input is pinned (DHI `-dev` bases and the DHI static runtime, verified by the central `verify-bases` job against DHI's SLSA Build L3 provenance and VSA); npm installs frozen without install scripts (upstream CI runs them with an unpinned Node); Go modules install frozen from `go.sum` with the checksum database on and `GOTOOLCHAIN=local`; the image is signed, carries provenance and SBOM attestations from the central workflow, and is gated by Trivy and Grype.
 - **Why not a higher mode:** Mode S is the highest. See the first bullet.
 - **Deviations:** see [known-defects.md](known-defects.md).
