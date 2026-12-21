@@ -16,7 +16,7 @@ jobs:
     permissions:
       contents: read
       security-events: write
-    uses: D10Scot/hardened-images/.github/workflows/build-image.yml@ce46f0647d5645f7d02f9948fa69d72102a6e08e  # v0.1.0
+    uses: D10Scot/hardened-images/.github/workflows/build-image.yml@74b2748e9b77f9d5ce9d1751fbdb2692af2fece5  # v0.2.0
     with: { image: forward-auth }
     secrets:
       DHI_USERNAME: ${{ secrets.DHI_USERNAME }}
@@ -30,7 +30,7 @@ jobs:
       id-token: write
       attestations: write
       artifact-metadata: write
-    uses: D10Scot/hardened-images/.github/workflows/publish-image.yml@ce46f0647d5645f7d02f9948fa69d72102a6e08e  # v0.1.0
+    uses: D10Scot/hardened-images/.github/workflows/publish-image.yml@74b2748e9b77f9d5ce9d1751fbdb2692af2fece5  # v0.2.0
     with: { image: forward-auth }
     secrets:
       DHI_USERNAME: ${{ secrets.DHI_USERNAME }}
