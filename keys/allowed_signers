@@ -1,0 +1,5 @@
+# Upstream release-tag signing key for ItalyPaleAle/traefik-forward-auth (ssh-keygen allowed_signers format).
+# Source: GitHub API GET /users/ItalyPaleAle/ssh_signing_keys, key id 194643 ("Git commit signing key"), sampled 2026-11-30.
+# Trust in this key equals trust in the maintainer's GitHub account at that time (trust on first use).
+# Changing this file is a reviewed pull request, never an automatic bump.
+ItalyPaleAle ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIDHflvIrUqEbnyOGTTuIvwZbOwvdq2yHfoe3mRDeGUtu

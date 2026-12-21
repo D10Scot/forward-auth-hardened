@@ -1,0 +1,13 @@
+#!/usr/bin/env node
+// Minimal `gzip -9 -c FILE` for the web build stage: the DHI node and golang -dev images ship no gzip, and
+// upstream's client/build.sh calls it. Anything other than exactly `-9 -c FILE` fails, so a change in how
+// upstream calls gzip breaks the build instead of producing different output silently.
+'use strict';
+const fs = require('fs');
+const zlib = require('zlib');
+const a = process.argv.slice(2);
+if (a.length !== 3 || a[0] !== '-9' || a[1] !== '-c') {
+  console.error('gzip shim: unsupported arguments: ' + JSON.stringify(a));
+  process.exit(2);
+}
+process.stdout.write(zlib.gzipSync(fs.readFileSync(a[2]), { level: 9 }));
