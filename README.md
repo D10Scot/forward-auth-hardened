@@ -38,8 +38,7 @@ services:
 ```
 
 No writable path is needed (a `/tmp` tmpfs is harmless but unused). Port 4181 is for the Traefik network only; do not publish it.
-Verify before running: [docs/VERIFY.md](docs/VERIFY.md). Run its commands in bash, not zsh: pasted into zsh they fail, and
-the signature check does not run.
+Verify before running: [docs/VERIFY.md](docs/VERIFY.md).
 To repeat the check of the upstream source made before the build, see [docs/VERIFY-UPSTREAM.md](docs/VERIFY-UPSTREAM.md).
 
 ## How patches arrive
