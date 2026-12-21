@@ -1,7 +1,7 @@
 # forward-auth-hardened
 
 - **Mode:** S (source build)
-- **SLSA claim:** Designed for L3, not observed: no image has been published and verified yet.
+- **SLSA claim:** SLSA Build L3 (observed): `ghcr.io/d10scot/forward-auth@sha256:10af0dc79d1f56c73a642573880d15cc898bc639d148bf7fb91e7936e2379a81` verified 2026-12-21 with `cosign verify` and `gh attestation verify --signer-workflow D10Scot/hardened-images/.github/workflows/publish-image.yml` (see docs/VERIFY.md).
 - **Image:** `ghcr.io/d10scot/forward-auth`
 
 Hardened, rebuilt-from-source packaging of [ItalyPaleAle/traefik-forward-auth](https://github.com/ItalyPaleAle/traefik-forward-auth)
@@ -38,7 +38,9 @@ services:
 ```
 
 No writable path is needed (a `/tmp` tmpfs is harmless but unused). Port 4181 is for the Traefik network only; do not publish it.
-Verify before running: [docs/VERIFY.md](docs/VERIFY.md).
+Verify before running: [docs/VERIFY.md](docs/VERIFY.md). Run its commands in bash, not zsh: pasted into zsh they fail, and
+the signature check does not run.
+To repeat the check of the upstream source made before the build, see [docs/VERIFY-UPSTREAM.md](docs/VERIFY-UPSTREAM.md).
 
 ## How patches arrive
 

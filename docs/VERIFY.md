@@ -39,21 +39,3 @@ gh attestation verify "oci://$IMAGE@$P" --repo D10Scot/forward-auth-hardened \
 To verify a DHI base one level down, see the `verify-bases` job summary of any build, or run
 `cosign verify dhi.io/<repo>@<attestation digest> --key keys/dhi.pub` using the key committed in
 `D10Scot/hardened-images`.
-
-## Verifying the upstream binding (before the build)
-
-The image is built from source, so the link to upstream is checked in `.github/workflows/verify-upstream.yml` (required
-check `verify-upstream`) on every pull request, every push to `main` and weekly. You can repeat it by hand:
-
-```bash
-V=v4.16.0                                   # the APP_VERSION in the Dockerfile
-C=251866ed7217bff8b011b208310a7207f33a9415  # the APP_COMMIT in the Dockerfile
-# 1. Upstream's SSH-signed annotated tag, against the key committed in keys/allowed_signers
-git init -q /tmp/up && git -C /tmp/up fetch -q --depth 1 https://github.com/ItalyPaleAle/traefik-forward-auth.git "refs/tags/$V:refs/tags/$V"
-git -C /tmp/up -c gpg.ssh.allowedSignersFile="$PWD/keys/allowed_signers" verify-tag "$V"
-test "$(git -C /tmp/up rev-parse "$V^{commit}")" = "$C"
-# 2. Upstream's own build attestation for the same commit (SLSA provenance, GitHub-hosted runner)
-gh attestation verify "oci://ghcr.io/italypaleale/traefik-forward-auth:${V#v}" --repo ItalyPaleAle/traefik-forward-auth \
-  --signer-workflow ItalyPaleAle/traefik-forward-auth/.github/workflows/build-and-publish.yaml \
-  --source-ref "refs/tags/$V" --source-digest "$C" --deny-self-hosted-runners
-```
