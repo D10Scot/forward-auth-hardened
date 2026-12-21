@@ -1,1 +1,6 @@
-ignore: []
+ignore:
+  # Grype reports this as GO-2026-7051; include-aliases lets the CVE id match it. The package scope keeps stdlib gated.
+  - vulnerability: CVE-2026-97044
+    include-aliases: true
+    package: { name: golang.org/x/net }
+    reason: "See .trivyignore.yaml entry CVE-2026-97044 (expires 2027-03-15)."

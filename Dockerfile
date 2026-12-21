@@ -5,7 +5,7 @@ ARG APP_COMMIT=251866ed7217bff8b011b208310a7207f33a9415
 
 # Stage 1: fetch the pinned upstream source and fail unless the tag still resolves to APP_COMMIT.
 # (The upstream tag signature and attestation are verified by .github/workflows/verify-upstream.yml: no DHI image ships ssh-keygen.)
-FROM dhi.io/golang:1.27-dev@sha256:9a8a57d2e4e8b8539d502f819a8fd9d2827b2fe9da344b0d9a10ecff708165cf AS src
+FROM dhi.io/golang:1.27-dev@sha256:96d806c2db501bfef331362e2e63e046978fe86702beae0024cf0b243eb03bbd AS src
 ARG APP_VERSION
 ARG APP_COMMIT
 WORKDIR /src
