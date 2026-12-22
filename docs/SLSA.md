@@ -2,6 +2,7 @@
 
 - **Mode:** S (source build). Upstream is public MIT-licensed Go source with a committed `go.sum` and `client/package-lock.json`. DHI has no traefik-forward-auth image (`dhi.io/traefik-forward-auth` returned 404, sampled 2026-11-30), so Mode W is impossible. Mode R would inherit upstream's own ceiling (SLSA Build L2 from a non-isolated same-repository workflow, unpinned `node latest`, install scripts, no image SBOM), so Mode S is the highest available.
 - **SLSA claim:** SLSA Build L3 (observed): `ghcr.io/d10scot/forward-auth@sha256:10af0dc79d1f56c73a642573880d15cc898bc639d148bf7fb91e7936e2379a81` verified 2026-12-21 with `cosign verify` and `gh attestation verify --signer-workflow D10Scot/hardened-images/.github/workflows/publish-image.yml` (see docs/VERIFY.md).
+  This claim is about that digest only. `latest` moves with every rebuild; verify the digest you run with VERIFY.md.
 - **What was observed (2026-12-21):** publish run [50908384283](https://github.com/D10Scot/forward-auth-hardened/actions/runs/50908384283), from a push of
   commit `46e4e7b53efa97f32be0b1946274a4aaa6c1120f` to `refs/heads/main` of `D10Scot/forward-auth-hardened`, on GitHub-hosted runners. The certificate identity is
   `https://github.com/D10Scot/hardened-images/.github/workflows/publish-image.yml@ce46f0647d5645f7d02f9948fa69d72102a6e08e`, issuer
