@@ -2,6 +2,7 @@
 
 - **Mode:** S (source build). Upstream is public MIT-licensed Go source with a committed `go.sum` and `client/package-lock.json`. DHI has no traefik-forward-auth image (`dhi.io/traefik-forward-auth` returned 404, sampled 2026-11-30), so Mode W is impossible. Mode R would inherit upstream's own ceiling (SLSA Build L2 from a non-isolated same-repository workflow, unpinned `node latest`, install scripts, no image SBOM), so Mode S is the highest available.
 - **SLSA claim:** SLSA Build L3 (observed): `ghcr.io/d10scot/forward-auth@sha256:10af0dc79d1f56c73a642573880d15cc898bc639d148bf7fb91e7936e2379a81` verified 2026-12-21 with `cosign verify` and `gh attestation verify --signer-workflow D10Scot/hardened-images/.github/workflows/publish-image.yml` (see docs/VERIFY.md).
+  This claim is about that digest only. `latest` moves with every rebuild; verify the digest you run with VERIFY.md.
 - **What was observed (2026-12-21):** publish run [50908384283](https://github.com/D10Scot/forward-auth-hardened/actions/runs/50908384283), from a push of
   commit `46e4e7b53efa97f32be0b1946274a4aaa6c1120f` to `refs/heads/main` of `D10Scot/forward-auth-hardened`, on GitHub-hosted runners. The certificate identity is
   `https://github.com/D10Scot/hardened-images/.github/workflows/publish-image.yml@ce46f0647d5645f7d02f9948fa69d72102a6e08e`, issuer
@@ -26,7 +27,7 @@
   2. `gh attestation verify` on upstream's release image for the same version requires signer workflow `build-and-publish.yaml`, source ref `refs/tags/<APP_VERSION>`, source digest `APP_COMMIT`, hosted runner.
   The Dockerfile build stage then fails unless the tag still resolves to `APP_COMMIT`. This pre-merge gate runs outside the isolated central builder
   and is not part of the SLSA claim above. To repeat it by hand, see [VERIFY-UPSTREAM.md](VERIFY-UPSTREAM.md). The signing key is trust on first use (taken from the maintainer's GitHub account, 2026-11-30); signed tags exist only since v4.14.2.
-- **What we add over upstream:** every build input is pinned (DHI `-dev` bases and the DHI static runtime, verified by the central `verify-bases` job against DHI's SLSA Build L3 provenance and VSA); npm installs frozen without install scripts (upstream CI runs them with an unpinned Node); Go modules install frozen from `go.sum` with the checksum database on and `GOTOOLCHAIN=local`; the image is signed, carries provenance and SBOM attestations from the central workflow, and is gated by Trivy and Grype.
+- **What we add over upstream:** every build input is pinned (DHI `-dev` bases and the DHI static runtime, verified by the central `verify-bases` job against DHI's SLSA Build L3 provenance and VSA); npm installs frozen without install scripts (upstream CI runs them with an unpinned Node); Go modules are verified against the committed `go.sum` (a missing or altered entry fails the build) with `GOTOOLCHAIN=local`; the image is signed, carries provenance and SBOM attestations from the central workflow, and is gated by Trivy and Grype.
 - **Why not a higher mode:** Mode S is the highest. See the first bullet.
 - **Deviations:** see [known-defects.md](known-defects.md).
 
