@@ -16,7 +16,7 @@ RUN git clone --depth 1 --branch "${APP_VERSION}" https://github.com/ItalyPaleAl
 # Stage 2: the embedded client assets (upstream does not commit client/dist). npm ci is frozen (every package-lock
 # integrity hash is verified) and runs no install scripts. Upstream's own client/build.sh then runs unmodified; the only
 # addition is a gzip shim on PATH, because the DHI -dev images have no gzip (scripts/gzip).
-FROM dhi.io/node:26-dev@sha256:2d3072ac40464edf4a088e5eda3be5a2fe270c429da0abb94d7b666bdd87b64b AS web
+FROM dhi.io/node:26-dev@sha256:ab82fa9c4424d4371abb93bba8d0683e444c212d1be82bfc2a4302eef123dcf6 AS web
 WORKDIR /src/client
 COPY --from=src /src/client/ ./
 COPY scripts/gzip /shim/gzip
